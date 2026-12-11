@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --mrvn-bg: #ffffff;
+  --mrvn-bg-layer: #f7f7f8;
+  --text: #111111;
+  --text-muted: #52525b;
+  --dw-border: #e4e4e7;
+  --dw-surface-muted: #f4f4f5;
+}
+
+.dark,
+[data-theme="dark"] {
+  --mrvn-bg: #09090b;
+  --mrvn-bg-layer: #111114;
+  --text: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --dw-border: #27272a;
+  --dw-surface-muted: #18181b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background-color: var(--mrvn-bg);
+  color: var(--text);
+  font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.dw-navbar {
+  background-color: var(--mrvn-bg-layer);
+  color: var(--text);
+  border-bottom: 1px solid var(--dw-border);
+}
+
+.dw-btn-primary {
+  background-color: #111111;
+  color: #ffffff;
+  transition: opacity 0.15s ease, transform 0.12s ease;
+}
+.dark .dw-btn-primary {
+  background-color: #f4f4f5;
+  color: #09090b;
+}
+.dw-btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.dw-btn-secondary {
+  background-color: var(--dw-surface-muted);
+  color: var(--text);
+  border: 1px solid var(--dw-border);
+  transition: border-color 0.15s, background-color 0.15s, transform 0.12s;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(113, 113, 122, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(113, 113, 122, 0.55);
+}

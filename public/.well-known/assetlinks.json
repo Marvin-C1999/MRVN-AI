@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mrvn.ai",
+      "sha256_cert_fingerprints": [
+        "E8:15:16:F6:CE:9F:F4:63:DC:E9:61:66:D7:9D:A9:31:5E:68:3C:9F:F2:00:03:A7:89:16:80:E7:A0:C2:46:6D"
+      ]
+    }
+  }
+]

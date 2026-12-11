@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /app-ads.txt
+Allow: /ads.txt
+Allow: /.well-known/
+
+Sitemap: /sitemap.xml

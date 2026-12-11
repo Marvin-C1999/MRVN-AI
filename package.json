@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server.ts",
-    "build": "node -e \"import('node:fs').then(async (fs) => { if (fs.existsSync('src/main.tsx')) { const { execSync } = await import('node:child_process'); execSync('vite build', { stdio: 'inherit' }); } else if (fs.existsSync('dist/index.html')) { console.log('Using preserved production bundle in dist/'); } else { console.error('Missing src/main.tsx and dist/index.html'); process.exit(1); } })\"",
+    "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit"
