@@ -13,6 +13,18 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Fix double folder - ilabas yung files
+        run: |
+          ls -la
+          if [ -f "MRVN-AI/package.json" ]; then
+            echo "Nakita doble folder, inaayos..."
+            mv MRVN-AI/* .
+            mv MRVN-AI/.* . 2>/dev/null || true
+            rm -rf MRVN-AI
+          fi
+          ls -la
+          cat package.json | head -n 20 || echo "Wala pa rin package.json"
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
