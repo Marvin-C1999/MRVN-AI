@@ -16,18 +16,14 @@ jobs:
       - name: Ayusin files at gumawa ng package.json kung wala
         run: |
           ls -la
-          echo "--- hinahanap package.json ---"
-          find . -maxdepth 4 -name "package.json" | head -n 5
-          # Kung may subfolder na may package.json, ilabas
           FOUND=$(find . -maxdepth 4 -name "package.json" -not -path "./.git/*" | head -n 1)
           if [ -n "$FOUND" ] && [ "$FOUND" != "./package.json" ]; then
             DIR=$(dirname "$FOUND")
             cp -r "$DIR"/. .
             echo "Nilipat galing $DIR"
           fi
-          # Kung WALA pa rin, gumawa tayo ng bago
           if [ ! -f "package.json" ]; then
-            echo "WALANG package.json, gagawa ng bago para sa MRVN AI"
+            echo "WALANG package.json, gagawa ng bago"
             cat > package.json <<'EOF'
           {
             "name": "mrvn-ai",
@@ -43,11 +39,8 @@ jobs:
             }
           }
           EOF
-            echo "Gumawa na ng package.json"
           fi
           cat package.json
-          ls -la
-          # Siguraduhin may www folder para sa Capacitor
           if [ ! -d "www" ]; then
             mkdir -p www
             cp index.html www/ 2>/dev/null || echo "Walang index.html sa root"
@@ -72,11 +65,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Setup Capacitor at Build APK
+      - name: Setup Capacitor at Build APK - GAMIT NA YUNG BUILT-IN ANDROID SDK
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
+          ls $ANDROID_HOME || ls $ANDROID_SDK_ROOT || echo "Check SDK"
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.marvin.mrvnai",
