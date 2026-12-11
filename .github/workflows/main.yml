@@ -12,23 +12,30 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Ayusin files at gumawa ng package.json kung wala
+      - name: Hanapin yung index.html kahit saan nakatago
         run: |
+          echo "=== LAHAT NG HTML ==="
+          find . -name "*.html" -not -path "./.git/*" -not -path "./node_modules/*" | head -n 20
+          echo "=== LAHAT NG FILES SA ROOT ==="
           ls -la
-          FOUND=$(find . -maxdepth 4 -name "package.json" -not -path "./.git/*" | head -n 1)
-          if [ -n "$FOUND" ]; then
-            DIR=$(dirname "$FOUND")
-            cp -r "$DIR"/. .
-          fi
           if [ ! -f "package.json" ]; then
             echo '{"name":"mrvn-ai","version":"7.2","private":true,"scripts":{"build":"echo No build needed"},"dependencies":{"@capacitor/core":"6.2.0","@capacitor/cli":"6.2.0","@capacitor/android":"6.2.0"}}' > package.json
           fi
-          cat package.json
-          if [ ! -d "www" ]; then
-            mkdir -p www
-            cp index.html www/ 2>/dev/null || true
+          mkdir -p www
+          HTMLFILE=$(find . -name "index.html" -not -path "./.git/*" -not -path "./node_modules/*" -not -path "./www/*" | head -n 1)
+          echo "Nakita na HTML: $HTMLFILE"
+          if [ -n "$HTMLFILE" ]; then
+            HTMLDIR=$(dirname "$HTMLFILE")
+            echo "Kukunin galing sa folder: $HTMLDIR"
+            cp -r "$HTMLDIR"/. www/
           fi
+          if [ ! -f "www/index.html" ]; then
+            ANYHTML=$(find . -name "*.html" -not -path "./.git/*" -not -path "./node_modules/*" | head -n 1)
+            cp "$ANYHTML" www/index.html || echo "Wala talagang HTML"
+          fi
+          echo "=== LAMAN NG WWW NGAYON ==="
           ls -la www/
+          ls www/index.html && echo "OK MERON NA index.html" || echo "WALA PA RIN"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
