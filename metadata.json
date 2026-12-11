@@ -1,0 +1,6 @@
+{
+  "name": "MRVN AI Pro",
+  "description": "MRVN AI Pro, powered by Groq & Pollinations Turbo — Taglish AI assistant for coding, essays, file analysis, voice, and image creation.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
