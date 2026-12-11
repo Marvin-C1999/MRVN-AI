@@ -13,17 +13,26 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Fix double folder - ilabas yung files
+      - name: Hanapin at ayusin package.json kahit saan nakatago
         run: |
+          echo "=== LAHAT NG FILES ==="
+          find . -maxdepth 4 -type f -name "package.json" | head -n 20
+          echo "=== ROOT FILES ==="
           ls -la
-          if [ -f "MRVN-AI/package.json" ]; then
-            echo "Nakita doble folder, inaayos..."
-            mv MRVN-AI/* .
-            mv MRVN-AI/.* . 2>/dev/null || true
-            rm -rf MRVN-AI
+          echo "=== MGA FOLDER ==="
+          ls -1
+          # Hanapin yung package.json kahit saang subfolder
+          FOUND=$(find . -maxdepth 4 -name "package.json" -not -path "./.git/*" | head -n 1)
+          echo "Nakita: $FOUND"
+          if [ -n "$FOUND" ] && [ "$FOUND" != "./package.json" ]; then
+            DIR=$(dirname "$FOUND")
+            echo "Lilipat galing $DIR papuntang root..."
+            cp -r "$DIR"/. .
+            echo "Tapos na lipat"
           fi
+          echo "=== FINAL CHECK ==="
           ls -la
-          cat package.json | head -n 20 || echo "Wala pa rin package.json"
+          ls package.json && echo "OK MERON NA package.json" || echo "WALA PA RIN package.json"
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -47,21 +56,4 @@ jobs:
 
       - name: Add Android platform kung wala pa
         run: |
-          npx cap add android || echo "Android already exists"
-          npx cap sync android
-
-      - name: Build APK - MRVN AI v7.2 Version 9
-        run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
-
-      - name: Rename APK
-        run: |
-          mv android/app/build/outputs/apk/debug/app-debug.apk MRVN-AI-v7.2-version9.apk || echo "APK not found, check build logs"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: MRVN-AI-v7.2-version9-APK
-          path: MRVN-AI-v7.2-version9.apk
+          npx cap add android ||
