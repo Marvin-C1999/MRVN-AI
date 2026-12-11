@@ -20,22 +20,18 @@ jobs:
           if [ -n "$FOUND" ] && [ "$FOUND" != "./package.json" ]; then
             DIR=$(dirname "$FOUND")
             cp -r "$DIR"/. .
-            echo "Nilipat galing $DIR"
           fi
           if [ ! -f "package.json" ]; then
-            echo "WALANG package.json, gagawa ng bago"
             cat > package.json <<'EOF'
           {
             "name": "mrvn-ai",
             "version": "7.2",
             "private": true,
-            "scripts": {
-              "build": "echo 'No build needed, static site'"
-            },
+            "scripts": { "build": "echo 'No build needed'" },
             "dependencies": {
-              "@capacitor/core": "latest",
-              "@capacitor/cli": "latest",
-              "@capacitor/android": "latest"
+              "@capacitor/core": "6.2.0",
+              "@capacitor/cli": "6.2.0",
+              "@capacitor/android": "6.2.0"
             }
           }
           EOF
@@ -43,10 +39,11 @@ jobs:
           cat package.json
           if [ ! -d "www" ]; then
             mkdir -p www
-            cp index.html www/ 2>/dev/null || echo "Walang index.html sa root"
-            cp -r assets www/ 2>/dev/null || true
+            cp index.html www/ 2>/dev/null || echo "Walang index.html sa root, check files:"
+            ls -la
           fi
-          ls -la www/ || true
+          echo "=== WWW LAMAN ==="
+          ls -la www/
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -65,12 +62,9 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - name: Setup Capacitor at Build APK - GAMIT NA YUNG BUILT-IN ANDROID SDK
+      - name: Setup Capacitor at Build APK
         run: |
           echo "ANDROID_HOME=$ANDROID_HOME"
-          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls $ANDROID_HOME || ls $ANDROID_SDK_ROOT || echo "Check SDK"
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
           cat > capacitor.config.json <<'EOF'
           {
             "appId": "com.marvin.mrvnai",
@@ -79,18 +73,15 @@ jobs:
             "version": "7.2"
           }
           EOF
-          npx cap add android || echo "Android already exists"
+          cat capacitor.config.json
+          echo "=== CAP ADD ==="
+          npx cap add android
+          echo "=== CAP SYNC ==="
           npx cap sync android
+          echo "=== GRADLE BUILD ==="
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
       - name: Rename APK
-        run: |
-          mv android/app/build/outputs/apk/debug/app-debug.apk MRVN-AI-v7.2-version9.apk || echo "APK not found, check build logs"
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: MRVN-AI-v7.2-version9-APK
-          path: MRVN-AI-v7.2-version9.apk
+        run
