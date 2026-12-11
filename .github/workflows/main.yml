@@ -38,6 +38,7 @@ jobs:
         run: |
           npm install @capacitor/cli @capacitor/core @capacitor/android --legacy-peer-deps
           echo '{"appId":"com.marvin.mrvnai","appName":"MRVN AI","webDir":"dist","version":"7.2"}' > capacitor.config.json
+          npx cap add android
           npx cap sync android
           cd android
           chmod +x gradlew
@@ -50,4 +51,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MRVN-AI-v7.2-version
+          name: MRVN-AI-v7.2-version9-APK
+          path: MRVN-AI-v7.2-version9.apk
