@@ -8,7 +8,6 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -17,32 +16,18 @@ jobs:
         run: |
           ls -la
           FOUND=$(find . -maxdepth 4 -name "package.json" -not -path "./.git/*" | head -n 1)
-          if [ -n "$FOUND" ] && [ "$FOUND" != "./package.json" ]; then
+          if [ -n "$FOUND" ]; then
             DIR=$(dirname "$FOUND")
             cp -r "$DIR"/. .
           fi
           if [ ! -f "package.json" ]; then
-            cat > package.json <<'EOF'
-          {
-            "name": "mrvn-ai",
-            "version": "7.2",
-            "private": true,
-            "scripts": { "build": "echo 'No build needed'" },
-            "dependencies": {
-              "@capacitor/core": "6.2.0",
-              "@capacitor/cli": "6.2.0",
-              "@capacitor/android": "6.2.0"
-            }
-          }
-          EOF
+            echo '{"name":"mrvn-ai","version":"7.2","private":true,"scripts":{"build":"echo No build needed"},"dependencies":{"@capacitor/core":"6.2.0","@capacitor/cli":"6.2.0","@capacitor/android":"6.2.0"}}' > package.json
           fi
           cat package.json
           if [ ! -d "www" ]; then
             mkdir -p www
-            cp index.html www/ 2>/dev/null || echo "Walang index.html sa root, check files:"
-            ls -la
+            cp index.html www/ 2>/dev/null || true
           fi
-          echo "=== WWW LAMAN ==="
           ls -la www/
 
       - name: Setup Node.js
@@ -64,24 +49,21 @@ jobs:
 
       - name: Setup Capacitor at Build APK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.marvin.mrvnai",
-            "appName": "MRVN AI",
-            "webDir": "www",
-            "version": "7.2"
-          }
-          EOF
+          echo '{"appId":"com.marvin.mrvnai","appName":"MRVN AI","webDir":"www","version":"7.2"}' > capacitor.config.json
           cat capacitor.config.json
-          echo "=== CAP ADD ==="
           npx cap add android
-          echo "=== CAP SYNC ==="
           npx cap sync android
-          echo "=== GRADLE BUILD ==="
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --stacktrace
 
       - name: Rename APK
-        run
+        run: |
+          ls -la android/app/build/outputs/apk/debug/ || echo "Walang APK folder"
+          mv android/app/build/outputs/apk/debug/app-debug.apk MRVN-AI-v7.2-version9.apk || echo "APK not found"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MRVN-AI-v7.2-version9-APK
+          path: MRVN-AI-v7.2-version9.apk
