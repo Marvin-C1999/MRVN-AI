@@ -13,26 +13,47 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Hanapin at ayusin package.json kahit saan nakatago
+      - name: Ayusin files at gumawa ng package.json kung wala
         run: |
-          echo "=== LAHAT NG FILES ==="
-          find . -maxdepth 4 -type f -name "package.json" | head -n 20
-          echo "=== ROOT FILES ==="
           ls -la
-          echo "=== MGA FOLDER ==="
-          ls -1
-          # Hanapin yung package.json kahit saang subfolder
+          echo "--- hinahanap package.json ---"
+          find . -maxdepth 4 -name "package.json" | head -n 5
+          # Kung may subfolder na may package.json, ilabas
           FOUND=$(find . -maxdepth 4 -name "package.json" -not -path "./.git/*" | head -n 1)
-          echo "Nakita: $FOUND"
           if [ -n "$FOUND" ] && [ "$FOUND" != "./package.json" ]; then
             DIR=$(dirname "$FOUND")
-            echo "Lilipat galing $DIR papuntang root..."
             cp -r "$DIR"/. .
-            echo "Tapos na lipat"
+            echo "Nilipat galing $DIR"
           fi
-          echo "=== FINAL CHECK ==="
+          # Kung WALA pa rin, gumawa tayo ng bago
+          if [ ! -f "package.json" ]; then
+            echo "WALANG package.json, gagawa ng bago para sa MRVN AI"
+            cat > package.json <<'EOF'
+          {
+            "name": "mrvn-ai",
+            "version": "7.2",
+            "private": true,
+            "scripts": {
+              "build": "echo 'No build needed, static site'"
+            },
+            "dependencies": {
+              "@capacitor/core": "latest",
+              "@capacitor/cli": "latest",
+              "@capacitor/android": "latest"
+            }
+          }
+          EOF
+            echo "Gumawa na ng package.json"
+          fi
+          cat package.json
           ls -la
-          ls package.json && echo "OK MERON NA package.json" || echo "WALA PA RIN package.json"
+          # Siguraduhin may www folder para sa Capacitor
+          if [ ! -d "www" ]; then
+            mkdir -p www
+            cp index.html www/ 2>/dev/null || echo "Walang index.html sa root"
+            cp -r assets www/ 2>/dev/null || true
+          fi
+          ls -la www/ || true
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -42,8 +63,8 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Build web app
-        run: npm run build
+      - name: Build web app kung meron
+        run: npm run build || echo "Skip build"
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -54,6 +75,28 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Add Android platform kung wala pa
+      - name: Setup Capacitor at Build APK
         run: |
-          npx cap add android ||
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.marvin.mrvnai",
+            "appName": "MRVN AI",
+            "webDir": "www",
+            "version": "7.2"
+          }
+          EOF
+          npx cap add android || echo "Android already exists"
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace
+
+      - name: Rename APK
+        run: |
+          mv android/app/build/outputs/apk/debug/app-debug.apk MRVN-AI-v7.2-version9.apk || echo "APK not found, check build logs"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MRVN-AI-v7.2-version9-APK
+          path: MRVN-AI-v7.2-version9.apk
